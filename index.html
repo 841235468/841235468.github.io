@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小红书图文内容库</title>
+<meta name="theme-color" content="#ffffff">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#1a1a1a;--sub:#8c8c8c;--line:#ededed;--red:#ff2442;--bg:#f4f4f4}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+#app{max-width:470px;margin:0 auto;background:#fff;min-height:100vh;min-height:100dvh}
+
+/* header */
+header{position:sticky;top:0;z-index:6;background:rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:14px 14px 0}
+.brandrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h1{font-size:17px;line-height:1.3;margin:0;font-weight:600;letter-spacing:.2px}
+#slogan{font-size:11.5px;color:var(--sub);margin:5px 0 0;line-height:1.5}
+#stat{font-size:10.5px;color:#b0b0b0;white-space:nowrap;padding-top:3px}
+#filters{display:flex;gap:8px;overflow-x:auto;padding:11px 0 10px;scrollbar-width:none}
+#filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:12px;padding:5px 12px;border-radius:999px;background:#f4f4f4;
+  color:#666;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.chip.on{background:#fff;color:var(--ink);border-color:var(--ink);font-weight:600}
+
+/* feed */
+#feed{columns:2;column-gap:8px;padding:10px 10px 4px}
+.card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 14px;cursor:pointer}
+.card .ph{position:relative;width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;
+  background:linear-gradient(135deg,#f6f6f6,#efefef)}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}
+.card .ph img.on{opacity:1}
+.card .idx{position:absolute;left:7px;bottom:7px;font-size:10px;color:#fff;
+  background:rgba(0,0,0,.42);padding:2px 6px;border-radius:999px;letter-spacing:.3px}
+.card .tt{font-size:13.5px;line-height:1.45;margin:7px 2px 5px;font-weight:500;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .mt{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--sub);margin:0 2px}
+.dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.empty{padding:60px 20px;text-align:center;color:var(--sub);font-size:13px;line-height:1.8}
+.noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:14px;font-size:11px;color:#9a9a9a;line-height:1.7;
+  background:linear-gradient(140deg,#f7f7f7,#ececec)}
+.slideph{flex:0 0 100%;width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:26px;font-size:12px;color:#9a9a9a;line-height:1.85;white-space:pre-wrap;
+  background:linear-gradient(140deg,#f7f7f7,#ececec)}
+
+/* howto */
+#howto{margin:6px 10px 26px;padding:14px 15px;background:#fafafa;border-radius:12px;
+  font-size:12px;line-height:1.75;color:#666}
+#howto b{color:var(--ink);font-weight:600;display:block;margin-bottom:6px;font-size:12.5px}
+#howto ol{margin:0;padding-left:17px}
+#howto li{margin:3px 0}
+
+/* detail */
+#detail{position:fixed;inset:0;z-index:50;background:#fff;display:none;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#detail.on{display:block}
+#detail .wrap{max-width:470px;margin:0 auto;padding-bottom:88px}
+.sliderbox{position:relative;background:#0b0b0b}
+.slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slider::-webkit-scrollbar{display:none}
+.slider img{flex:0 0 100%;width:100%;aspect-ratio:3/4;object-fit:cover;scroll-snap-align:start;display:block}
+.pg{position:absolute;top:12px;right:12px;font-size:11px;color:#fff;background:rgba(0,0,0,.42);
+  padding:3px 9px;border-radius:999px;letter-spacing:.5px}
+.content{padding:16px 16px 0}
+.content h2{font-size:17px;line-height:1.5;margin:0 0 9px;font-weight:600}
+.dmeta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);margin-bottom:14px;flex-wrap:wrap}
+.pill{font-size:10.5px;padding:2px 8px;border-radius:999px;background:#f4f4f4;color:#666}
+.txt{font-size:14.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word;color:#262626}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.tags span{font-size:12.5px;color:#1e5fd0}
+.shoot{margin:18px 0 0;background:#fafafa;border-radius:11px;padding:12px 13px;font-size:12px;color:#5a5a5a}
+.shoot summary{cursor:pointer;color:#444;font-weight:500;list-style:none}
+.shoot summary::-webkit-details-marker{display:none}
+.shoot summary::before{content:"▸ ";color:#bbb}
+.shoot[open] summary::before{content:"▾ "}
+.shoot ul{margin:8px 0 0;padding-left:16px;line-height:1.8}
+.tips{margin:14px 0 0;font-size:12px;line-height:1.75;color:#8a6d3b;background:#fffaf0;
+  border-radius:10px;padding:10px 12px}
+
+/* bottom bar */
+.bar{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;justify-content:center;
+  background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.bar .inner{width:100%;max-width:470px;display:flex;gap:8px}
+.btn{flex:1;border:0;font-size:13px;font-family:inherit;padding:11px 8px;border-radius:10px;cursor:pointer}
+.btn.ghost{background:#f4f4f4;color:#444;flex:0 0 76px}
+.btn.mid{background:#f4f4f4;color:#444;flex:0 0 92px}
+.btn.main{background:var(--red);color:#fff;font-weight:600}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:99;
+  background:rgba(0,0,0,.82);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:all .22s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <div class="brandrow">
+      <div>
+        <h1 id="brand">小红书图文内容库</h1>
+        <p id="slogan">加载中…</p>
+      </div>
+      <div id="stat"></div>
+    </div>
+    <nav id="filters"></nav>
+  </header>
+  <main id="feed"></main>
+  <section id="howto">
+    <b>加一篇新笔记（3 步）</b>
+    <ol>
+      <li>封面和内页图放进 <code>images/</code>，命名 <code>n04-1.jpg</code>、<code>n04-2.jpg</code>…</li>
+      <li>打开 <code>notes.json</code>，复制一段现成笔记，改标题 / 正文 / 话题 / 图片</li>
+      <li>保存，约 1 分钟后本页自动更新</li>
+    </ol>
+  </section>
+</div>
+
+<div id="detail"></div>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let SITE = {}, DATA = {notes:[]}, curFilter = '全部', scrollMemo = 0;
+const imgCache = {};
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+const STATUS_COLOR = {
+  '已发布': '#10b981', '待发布': '#f59e0b', '待审': '#3b82f6', '待拍': '#bdbdbd', '草稿': '#bdbdbd'
+};
+function statusColor(s){ return STATUS_COLOR[s] || '#c9c9c9'; }
+
+async function srcOf(p){
+  if(!p) return '';
+  if(imgCache[p]) return imgCache[p];
+  if(/\.b64$/i.test(p)){
+    const t = await fetch(p).then(r => r.text());
+    const u = 'data:image/jpeg;base64,' + t.replace(/\s+/g, '');
+    imgCache[p] = u;
+    return u;
+  }
+  imgCache[p] = p;
+  return p;
+}
+
+function renderFilters(){
+  const statuses = [...new Set(DATA.notes.map(n => n.status).filter(Boolean))];
+  const list = ['全部', ...statuses];
+  $('#filters').innerHTML = list.map(s =>
+    '<button class="chip' + (s === curFilter ? ' on' : '') + '" data-f="' + esc(s) + '">' + esc(s) + '</button>'
+  ).join('');
+  $('#filters').querySelectorAll('.chip').forEach(el => {
+    el.onclick = () => { curFilter = el.dataset.f; renderFilters(); renderFeed(); };
+  });
+}
+
+function renderFeed(){
+  const list = DATA.notes.filter(n => curFilter === '全部' || n.status === curFilter);
+  const total = DATA.notes.length;
+  $('#stat').textContent = total ? total + ' 篇 · ' + (SITE.updated || '') : '';
+  const feed = $('#feed');
+
+  if(!list.length){
+    feed.innerHTML = '<div class="empty">这个状态还没有笔记<br>改 notes.json 里的 status 即可</div>';
+    return;
+  }
+
+  feed.innerHTML = list.map(n => {
+    return '<article class="card" data-id="' + esc(n.id) + '">'
+      + '<div class="ph"><img alt=""><span class="idx">' + (n.images ? n.images.length : 0) + ' 图</span></div>'
+      + '<div class="tt">' + esc(n.title) + '</div>'
+      + '<div class="mt"><span class="dot" style="background:' + statusColor(n.status) + '"></span>'
+      + '<span>' + esc(n.status || '') + '</span>'
+      + (n.pillar ? '<span style="color:#d0d0d0">|</span><span>' + esc(n.pillar) + '</span>' : '')
+      + '</div></article>';
+  }).join('');
+
+  feed.querySelectorAll('.card').forEach(card => {
+    const n = DATA.notes.find(x => x.id === card.dataset.id);
+    const img = card.querySelector('img');
+    const ph = card.querySelector('.ph');
+    const p = n.images && n.images[0];
+    img.onload = () => img.classList.add('on');
+    img.onerror = () => {
+      if(img.parentNode) img.remove();
+      const box = document.createElement('div');
+      box.className = 'noimg';
+      box.textContent = (n.shoot && n.shoot[0]) || '待替换：本店实拍';
+      ph.appendChild(box);
+    };
+    if(p){ srcOf(p).then(src => { img.src = src; }); }
+    card.onclick = () => openDetail(n);
+  });
+}
+
+async function openDetail(n){
+  scrollMemo = $('#detail').scrollTop || 0;
+  const d = $('#detail');
+  const imgs = n.images || [];
+  d.innerHTML =
+    '<div class="wrap">'
+    + '<div class="sliderbox">'
+    +   '<div class="slider" id="sl">'
+    +     imgs.map(p => '<img class="simg" data-p="' + esc(p) + '" alt="">').join('')
+    +   '</div>'
+    +   (imgs.length > 1 ? '<div class="pg" id="pg">1/' + imgs.length + '</div>' : '')
+    + '</div>'
+    + '<div class="content">'
+    +   '<h2>' + esc(n.title) + '</h2>'
+    +   '<div class="dmeta">'
+    +     '<span class="pill">' + esc(n.status || '') + '</span>'
+    +     (n.pillar ? '<span class="pill">' + esc(n.pillar) + '</span>' : '')
+    +     (n.date ? '<span>' + esc(n.date) + '</span>' : '')
+    +   '</div>'
+    +   '<div class="txt">' + esc(n.body || '') + '</div>'
+    +   '<div class="tags">' + (n.tags || []).map(t => '<span>#' + esc(t) + '</span>').join('') + '</div>'
+    +   (n.shoot && n.shoot.length
+        ? '<details class="shoot"><summary>配图 / 拍摄清单（' + n.shoot.length + ' 条）</summary><ul>'
+          + n.shoot.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></details>'
+        : '')
+    +   (n.tips ? '<div class="tips">' + esc(n.tips) + '</div>' : '')
+    + '</div></div>'
+    + '<div class="bar"><div class="inner">'
+    +   '<button class="btn ghost" id="bclose">关闭</button>'
+    +   '<button class="btn mid" id="btitle">复制标题</button>'
+    +   '<button class="btn main" id="ball">复制整篇文案</button>'
+    + '</div></div>';
+
+  d.classList.add('on');
+  d.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  history.replaceState(null, '', '#' + n.id);
+
+  $('#bclose').onclick = closeDetail;
+  $('#btitle').onclick = () => copyText(n.title, '标题已复制');
+  $('#ball').onclick = () => {
+    const txt = n.title + '\n\n' + (n.body || '') + '\n\n' + (n.tags || []).map(t => '#' + t).join(' ');
+    copyText(txt, '整篇已复制，去小红书粘贴');
+  };
+
+  const slides = Array.from(d.querySelectorAll('.simg'));
+  imgs.forEach((p, i) => {
+    const el = slides[i];
+    if(!el) return;
+    el.onerror = () => {
+      const div = document.createElement('div');
+      div.className = 'slideph';
+      div.textContent = (n.shoot && n.shoot[i]) ? n.shoot[i] : '待替换：本店实拍';
+      el.replaceWith(div);
+    };
+    srcOf(p).then(s => { el.src = s; });
+  });
+
+  const sl = $('#sl'), pg = $('#pg');
+  if(sl && pg){
+    sl.addEventListener('scroll', () => {
+      const i = Math.round(sl.scrollLeft / sl.clientWidth) + 1;
+      pg.textContent = Math.min(i, imgs.length) + '/' + imgs.length;
+    }, {passive:true});
+  }
+}
+
+function closeDetail(){
+  $('#detail').classList.remove('on');
+  $('#detail').innerHTML = '';
+  document.body.style.overflow = '';
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+function copyText(t, msg){
+  const done = () => toast(msg);
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(t).then(done).catch(() => fallback(t, done));
+  } else {
+    fallback(t, done);
+  }
+}
+function fallback(t, cb){
+  const ta = document.createElement('textarea');
+  ta.value = t;
+  ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+  cb();
+}
+let toastTimer;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1900);
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && $('#detail').classList.contains('on')) closeDetail();
+});
+
+(async function boot(){
+  SITE = await fetch('site.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({}));
+  DATA = await fetch('notes.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({notes:[]}));
+  if(!DATA.notes) DATA.notes = [];
+
+  document.title = (SITE.brand ? SITE.brand + ' · ' : '') + '小红书图文内容库';
+  $('#brand').textContent = SITE.brand || '小红书图文内容库';
+  $('#slogan').textContent = SITE.slogan || '';
+
+  renderFilters();
+  renderFeed();
+
+  const hash = decodeURIComponent(location.hash.replace('#',''));
+  if(hash){
+    const n = DATA.notes.find(x => x.id === hash);
+    if(n) openDetail(n);
+  }
+})();
+</script>
+</body>
+</html>
